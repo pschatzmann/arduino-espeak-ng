@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wctype.h>
+#include "ucd/ucd.h"
 
 #include <espeak-ng/espeak_ng.h>
 #include <espeak-ng/speak_lib.h>
@@ -610,7 +611,7 @@ static int compile_line(CompileContext *ctx, char *linebuf, char *dict_line, int
 			ix = utf8_in(&c2, p);
 			if (c2 == 0)
 				break;
-			if (iswupper(c2))
+			if (ucd_isupper(c2))
 				utf8_out(towlower2(c2, translator), p);
 			else
 				all_upper_case = false;

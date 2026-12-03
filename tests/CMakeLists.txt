@@ -39,3 +39,8 @@ add_test(NAME test_dangling_open_path COMMAND test_dangling_open_path)
 add_executable(test_dict_alignment test_dict_alignment.cpp)
 target_link_libraries(test_dict_alignment arduino-espeak-ng-arduinosim arduino-posix-fs arduino_emulator)
 add_test(NAME test_dict_alignment COMMAND test_dict_alignment)
+
+# Capitalised Polish labels must survive an ASCII-only embedded locale.
+add_executable(test_polish_phonemes test_polish_phonemes.cpp)
+target_link_libraries(test_polish_phonemes arduino-espeak-ng-arduinosim arduino-posix-fs arduino_emulator)
+add_test(NAME test_polish_phonemes COMMAND test_polish_phonemes)

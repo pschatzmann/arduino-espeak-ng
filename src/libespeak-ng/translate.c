@@ -167,7 +167,7 @@ int TranslateWord(Translator *tr, char *word_start, WORD_TAB *wtab, char *word_o
 		while (*word_out && available > 1) {
 			int c;
 			utf8_in(&c, word_out);
-			if (iswupper(c)) {
+			if (ucd_isupper(c)) {
 				wtab->flags |= FLAG_FIRST_UPPER;
 				utf8_out(tolower(c), word_out);
 			} else {
@@ -811,7 +811,7 @@ static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, 
 
 	// there is a list of character codes to be substituted with alternative codes
 
-	if (iswupper(c_lower = c)) {
+	if (ucd_isupper(c_lower = c)) {
 		c_lower = towlower2(c, tr);
 		upper_case = 1;
 	}
@@ -828,7 +828,7 @@ static int SubstituteChar(Translator *tr, unsigned int c, unsigned int next_in, 
 		// there is a second character to be inserted
 		// don't convert the case of the second character unless the next letter is also upper case
 		to += utf8_in((int *)&c2, to);
-		if (upper_case && iswupper(next_in))
+		if (upper_case && ucd_isupper(next_in))
 			c2 = ucd_toupper(c2);
 		*insert = c2;
 	}
@@ -886,7 +886,7 @@ static int TranslateChar(Translator *tr, char *ptr, int prev_in, unsigned int c,
 	case L('n', 'l'):
 		// look for 'n  and replace by a special character (unicode: schwa)
 
-		if ((c == '\'') && !iswalpha(prev_in)) {
+		if ((c == '\'') && !ucd_isalpha(prev_in)) {
 			utf8_in(&next2, &ptr[1]);
 
 			if (IsSpace(next2)) {
@@ -1256,7 +1256,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 						if (!IsBracket(prev_out)) // ?? perhaps only set FLAG_NOSPACE for . - /  (hyphenated words, URLs, etc)
 							next_word_flags |= FLAG_NOSPACE;
 					} else {
-						if (iswupper(c))
+						if (ucd_isupper(c))
 							word_flags |= FLAG_FIRST_UPPER;
 
 						if ((prev_out == ' ') && iswdigit(sbuf[ix-2]) && !iswdigit(prev_in)) {
@@ -1286,7 +1286,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 					}
 				}
 
-				if (iswupper(c)) {
+				if (ucd_isupper(c)) {
 					c = towlower2(c, tr);
 
 					if (tr->langopts.param[LOPT_CAPS_IN_WORD]) {
@@ -1296,7 +1296,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 							syllable_marked = true;
 						}
 					} else {
-						if (iswlower(prev_in)) {
+						if (ucd_islower(prev_in)) {
 							// lower case followed by upper case, possibly CamelCase
 							if ((prev_out != ' ') && UpperCaseInWord(tr, &sbuf[ix], c) == 0)
 							{ // start a new word
@@ -1304,7 +1304,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 								space_inserted = true;
 								prev_in_save = c;
 							}
-						} else if ((c != ' ') && iswupper(prev_in) && iswlower(next_in)) {
+						} else if ((c != ' ') && ucd_isupper(prev_in) && ucd_islower(next_in)) {
 							int next2_in;
 							utf8_in(&next2_in, &source[source_index + next_in_nbytes]);
 
@@ -1373,7 +1373,7 @@ void TranslateClauseWithTerminator(Translator *tr, int *tone_out, char **voice_c
 						c = ' '; // remove the dot if it's followed by a space or hyphen, so that it's not pronounced
 				}
 			} else if (c == '\'') {
-				if (((prev_in == '.' && next_in == 's') || iswalnum(prev_in)) && IsAlpha(next_in)) {
+				if (((prev_in == '.' && next_in == 's') || ucd_isalnum(prev_in)) && IsAlpha(next_in)) {
 					// between two letters, or in an abbreviation (eg. u.s.a.'s). Consider the apostrophe as part of the word
 					single_quoted = false;
 				} else if ((tr->langopts.param[LOPT_APOSTROPHE] & 1) && IsAlpha(next_in))
@@ -1749,7 +1749,7 @@ static void CombineFlag(Translator *tr, WORD_TAB *wtab, char *word, int *flags, 
 
 	utf8_in(&c_word2, p2+1); // first character of the next word;
 
-	if (!iswalpha(c_word2))
+	if (!ucd_isalpha(c_word2))
 		ok = false;
 
 	int flags2[2];

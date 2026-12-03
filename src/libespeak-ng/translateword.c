@@ -286,7 +286,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, char *word_
 			}
 		}
 
-		if ((wflags & FLAG_ALL_UPPER) && (word_length > 1) && iswalpha(first_char)) {
+		if ((wflags & FLAG_ALL_UPPER) && (word_length > 1) && ucd_isalpha(first_char)) {
 			if ((option_tone_flags & OPTION_EMPHASIZE_ALLCAPS) && !(dictionary_flags[0] & FLAG_ABBREV)) {
 				// emphasize words which are in capitals
 				emphasize_allcaps = FLAG_EMPHASIZED;
@@ -755,7 +755,7 @@ int TranslateWord3(Translator *tr, char *word_start, WORD_TAB *wtab, char *word_
 			tr->expect_past--;
 	}
 
-	if ((word_length == 1) && (tr->translator_name == L('e', 'n')) && iswalpha(first_char) && (first_char != 'i')) {
+	if ((word_length == 1) && (tr->translator_name == L('e', 'n')) && ucd_isalpha(first_char) && (first_char != 'i')) {
 		// English Specific !!!!
 		// any single letter before a dot is an abbreviation, except 'I'
 		dictionary_flags[0] |= FLAG_ALLOW_DOT;
@@ -921,7 +921,7 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 
 	if (control & 2) {
 		// include CAPITAL information
-		if (iswupper(letter))
+		if (ucd_isupper(letter))
 			Lookup(tr, "_cap", capital);
 	}
 	letter = towlower2(letter, tr);
@@ -1070,7 +1070,7 @@ static int TranslateLetter(Translator *tr, char *word, char *phonemes, int contr
 		// character name not found
 		int speak_letter_number = 1;
 		if (!(al_flags & AL_NO_SYMBOL)) {
-			if (iswalpha(letter))
+			if (ucd_isalpha(letter))
 				Lookup(translator, "_?A", ph_buf);
 
 			if ((ph_buf[0] == 0) && !iswspace(letter))
@@ -1269,7 +1269,7 @@ static int Unpronouncable(Translator *tr, char *word, int posn)
 			break;
 		}
 
-		if ((c != '\'') && !iswalpha(c))
+		if ((c != '\'') && !ucd_isalpha(c))
 			return 0;
 	}
 
