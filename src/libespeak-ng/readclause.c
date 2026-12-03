@@ -524,7 +524,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 	}
 
 	while (!Eof() || (ungot_char != 0) || (ungot_char2 != 0) || (ungot_string_ix >= 0)) {
-		if (!iswalnum(c1)) {
+		if (!ucd_isalnum(c1)) {
 			if ((end_character_position > 0) && (count_characters > end_character_position)) {
 				return CLAUSE_EOF;
 			}
@@ -565,7 +565,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 			if ((c1 == '&') && ((c2 == '#') || ((c2 >= 'a') && (c2 <= 'z')))) {
 				n_xml_buf = 0;
 				c1 = c2;
-				while (!Eof() && (iswalnum(c1) || (c1 == '#')) && (n_xml_buf < N_XML_BUF2)) {
+				while (!Eof() && (ucd_isalnum(c1) || (c1 == '#')) && (n_xml_buf < N_XML_BUF2)) {
 					xml_buf2[n_xml_buf++] = c1;
 					c1 = GetC();
 				}
@@ -591,7 +591,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 				if ((c1 <= 0x20) && ((sayas_mode == SAYAS_SINGLE_CHARS) || (sayas_mode == SAYAS_KEY)))
 					c1 += 0xe000; // move into unicode private usage area
 			} else if (c1 == '<') {
-				if ((c2 == '/') || iswalpha(c2) || c2 == '!' || c2 == '?') {
+				if ((c2 == '/') || ucd_isalpha(c2) || c2 == '!' || c2 == '?') {
 					// check for space in the output buffer for embedded commands produced by the SSML tag
 					if (ix > (n_buf - 20)) {
 						// Perhaps not enough room, end the clause before the SSML tag
@@ -688,7 +688,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 		    continue;
 
 
-		if (iswalnum(c1))
+		if (ucd_isalnum(c1))
 			any_alnum = true;
 		else {
 			if (stressed_word) {
@@ -708,10 +708,10 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 			}
 		}
 
-		if (iswupper(c1)) {
+		if (ucd_isupper(c1)) {
 			tr->clause_upper_count++;
 
-			if ((option_capitals == 2) && (sayas_mode == 0) && !iswupper(cprev)) {
+			if ((option_capitals == 2) && (sayas_mode == 0) && !ucd_isupper(cprev)) {
 				char text_buf[30];
 				if (LookupSpecial(tr, "_cap", text_buf) != NULL) {
 					j = strlen(text_buf);
@@ -721,7 +721,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 					}
 				}
 			}
-		} else if (iswalpha(c1))
+		} else if (ucd_isalpha(c1))
 			tr->clause_lower_count++;
 
 		phoneme_mode = CheckPhonemeMode(option_phoneme_input, phoneme_mode, c1, c2);
@@ -766,7 +766,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 				// i.e. is dot followed by an upper-case letter?
 
 				if (!iswspace(c1)) {
-					if (!IsAlpha(c1) || !iswlower(c1)) {
+					if (!IsAlpha(c1) || !ucd_islower(c1)) {
 						ungot_char2 = c1;
 						TerminateBufWithSpaceAndZero(buf, end_clause_index, &c2);
 						return end_clause_after_tag;
@@ -855,7 +855,7 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 					punct_data |= CLAUSE_DOT_AFTER_LAST_WORD;
 
 				if (nl_count == 0) {
-					if ((c1 == ',') && (cprev == '.') && (tr->translator_name == L('h', 'u')) && iswdigit(cprev2) && (iswdigit(c_next) || (iswlower(c_next)))) {
+					if ((c1 == ',') && (cprev == '.') && (tr->translator_name == L('h', 'u')) && iswdigit(cprev2) && (iswdigit(c_next) || (ucd_islower(c_next)))) {
 						// lang=hu, fix for ordinal numbers, eg:  "december 2., szerda", ignore ',' after ordinal number
 						c1 = CHAR_COMMA_BREAK;
 						is_end_clause = false;
@@ -873,10 +873,10 @@ int ReadClause(Translator *tr, char *buf, short *charix, int *charix_top, int n_
 							// dot after a number indicates an ordinal number
 							if (!iswdigit(cprev))
 								is_end_clause = false; // Roman number followed by dot
-							else if (iswlower(c_next) || (c_next == '-')) // hyphen is needed for lang-hu (eg. 2.-kal)
+							else if (ucd_islower(c_next) || (c_next == '-')) // hyphen is needed for lang-hu (eg. 2.-kal)
 								is_end_clause = false; // only if followed by lower-case, (or if there is a XML tag)
 						} 
-						if (iswlower(c_next) && tr->langopts.lowercase_sentence == false) {
+						if (ucd_islower(c_next) && tr->langopts.lowercase_sentence == false) {
 							// next word has no capital letter, this dot is probably from an abbreviation
 							is_end_clause = false;
 						}
